@@ -38,8 +38,8 @@ The most important goal is 'create-index-files' which automaticl  creates 'INDEX
   </licenses>
 
   <ciManagement>
-    <system>Travis CI</system>
-    <url>https://travis-ci.org/mmbase/mmbase-maven-plugin</url>
+    <system>GitHub Actions</system>
+    <url>https://github.com/mmbase/mmbase-maven-plugin/actions</url>
   </ciManagement>
   <scm>
     <connection>scm:git:git://git@github.com/mmbase/mmbase-maven-plugin.git</connection>
@@ -97,34 +97,61 @@ The most important goal is 'create-index-files' which automaticl  creates 'INDEX
     </dependency>
   </dependencies>
 
-
-  <distributionManagement>
-    <snapshotRepository>
-      <id>mmbase-ossrh</id>
-      <url>https://oss.sonatype.org/content/repositories/snapshots</url>
-    </snapshotRepository>
-    <repository>
-      <id>mmbase-ossrh-release</id>
-      <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
-    </repository>
-  </distributionManagement>
-
   <profiles>
+    <!--
+      Where releases/snapshots are published. Selected with -Dpublish.to=central|github (default: central)
+    -->
+    <profile>
+      <id>publish-central</id>
+      <activation>
+        <property>
+          <name>publish.to</name>
+          <value>!github</value>
+        </property>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <!-- publishes to the Central Portal; snapshots go to https://central.sonatype.com/repository/maven-snapshots/ -->
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.12.0</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <autoPublish>true</autoPublish>
+              <waitUntil>published</waitUntil>
+              <ignorePublishedComponents>true</ignorePublishedComponents>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <id>publish-github</id>
+      <activation>
+        <property>
+          <name>publish.to</name>
+          <value>github</value>
+        </property>
+      </activation>
+      <distributionManagement>
+        <repository>
+          <id>github</id>
+          <name>GitHub Packages</name>
+          <url>https://maven.pkg.github.com/mmbase/mmbase-maven-plugin</url>
+        </repository>
+        <snapshotRepository>
+          <id>github</id>
+          <name>GitHub Packages</name>
+          <url>https://maven.pkg.github.com/mmbase/mmbase-maven-plugin</url>
+        </snapshotRepository>
+      </distributionManagement>
+    </profile>
     <profile>
       <id>deploy</id>
       <build>
         <plugins>
-          <plugin>
-            <groupId>org.sonatype.plugins</groupId>
-            <artifactId>nexus-staging-maven-plugin</artifactId>
-            <version>1.6.8</version>
-            <extensions>true</extensions>
-            <configuration>
-              <serverId>mmbase-ossrh</serverId>
-              <nexusUrl>https://oss.sonatype.org/</nexusUrl>
-              <autoReleaseAfterClose>true</autoReleaseAfterClose>
-            </configuration>
-          </plugin>
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-source-plugin</artifactId>
