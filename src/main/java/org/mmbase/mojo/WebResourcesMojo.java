@@ -48,7 +48,7 @@ public class WebResourcesMojo extends AbstractMojo {
      *
      * @parameter expression=true
      */
-    private boolean useDefaultExcludes;
+    private boolean useDefaultExcludes = false;
 
 
     /**
